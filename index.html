@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Add a Movie</title>
+
+<style>
+body{
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg,#1f2937,#4b5563);
+    margin:0;
+    padding:0;
+}
+
+/* MAIN CARD */
+
+.container{
+    width:380px;
+    margin:60px auto;
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.3);
+}
+
+/* HEADER */
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+    color:#111827;
+    letter-spacing:1px;
+}
+
+/* LABELS */
+
+label{
+    font-weight:600;
+    color:#374151;
+}
+
+/* INPUTS */
+
+input, select{
+    width:100%;
+    padding:9px;
+    margin-top:5px;
+    margin-bottom:14px;
+    border-radius:6px;
+    border:1px solid #d1d5db;
+    transition:0.2s;
+}
+
+input:focus, select:focus{
+    border-color:#3b82f6;
+    outline:none;
+    box-shadow:0 0 4px rgba(59,130,246,0.4);
+}
+
+/* BUTTON */
+
+button{
+    width:100%;
+    padding:11px;
+    background:linear-gradient(90deg,#3b82f6,#2563eb);
+    color:white;
+    border:none;
+    border-radius:6px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+button:hover{
+    transform:translateY(-1px);
+    box-shadow:0 5px 10px rgba(0,0,0,0.2);
+}
+
+/* STARS */
+
+#stars{
+    margin-top:5px;
+}
+
+.star{
+    font-size:26px;
+    color:#d1d5db;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.star:hover{
+    transform:scale(1.2);
+}
+
+.star.active{
+    color:#facc15;
+}
+
+/* MOVIE LIST TITLE */
+
+h3{
+    text-align:center;
+    margin-top:25px;
+    color:#111827;
+}
+
+/* MOVIE CARDS */
+
+.movieBox{
+    background:#f9fafb;
+    padding:10px;
+    margin-top:10px;
+    border-radius:6px;
+    border-left:5px solid #3b82f6;
+    font-size:14px;
+    transition:0.2s;
+}
+
+.movieBox:hover{
+    background:#f3f4f6;
+    transform:translateX(3px);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Add a Movie</h2>
+
+<form id="movieForm">
+
+<label>Title:</label>
+<input type="text" id="title" required>
+
+<label>Year:</label>
+<input type="number" id="year" required>
+
+<label>Genre:</label>
+<select id="genre">
+<option>Action</option>
+<option>Comedy</option>
+<option>Drama</option>
+<option>Horror</option>
+<option>Sci-Fi</option>
+</select>
+
+<label>Rating:</label>
+<div id="stars">
+<span class="star" data-value="1">★</span>
+<span class="star" data-value="2">★</span>
+<span class="star" data-value="3">★</span>
+<span class="star" data-value="4">★</span>
+<span class="star" data-value="5">★</span>
+</div>
+
+<br><br>
+
+<button type="submit">Add Movie</button>
+
+</form>
+
+<h3 style="text-align:center;">Movie List</h3>
+
+<div id="movieList"></div>
+
+</div>
+
+<script>
+
+let selectedRating = 0;
+
+const stars = document.querySelectorAll(".star");
+
+stars.forEach(star => {
+
+    star.addEventListener("click", function(){
+
+        selectedRating = this.dataset.value;
+
+        stars.forEach(s => s.classList.remove("active"));
+
+        for(let i=0;i<selectedRating;i++){
+            stars[i].classList.add("active");
+        }
+
+    });
+
+});
+
+function getMovies(){
+
+    let movies = localStorage.getItem("movies");
+
+    if(movies){
+        return JSON.parse(movies);
+    }
+
+    return [];
+}
+
+function saveMovies(movies){
+
+    localStorage.setItem("movies", JSON.stringify(movies));
+
+}
+
+function displayMovies(){
+
+    const movieList = document.getElementById("movieList");
+
+    movieList.innerHTML="";
+
+    const movies = getMovies();
+
+    movies.forEach(movie => {
+
+        let starsHTML="";
+
+        for(let i=0;i<5;i++){
+
+            if(i < movie.rating){
+                starsHTML += '<span style="color:gold">★</span>';
+            }
+            else{
+                starsHTML += '<span style="color:lightgray">★</span>';
+            }
+
+        }
+
+        const div = document.createElement("div");
+
+        div.className="movieBox";
+
+        div.innerHTML =
+        movie.title + " (" + movie.year + ") - " +
+        movie.genre + ", Rating: " + starsHTML;
+
+        movieList.appendChild(div);
+
+    });
+
+}
+
+document.getElementById("movieForm").addEventListener("submit", function(e){
+
+    e.preventDefault();
+
+    const title = document.getElementById("title").value;
+    const year = document.getElementById("year").value;
+    const genre = document.getElementById("genre").value;
+
+    const movie = {
+        title:title,
+        year:year,
+        genre:genre,
+        rating:selectedRating
+    };
+
+    let movies = getMovies();
+
+    movies.push(movie);
+
+    saveMovies(movies);
+
+    displayMovies();
+
+    this.reset();
+
+    stars.forEach(s=>s.classList.remove("active"));
+
+    selectedRating = 0;
+
+});
+
+displayMovies();
+
+</script>
+
+</body>
+</html>
